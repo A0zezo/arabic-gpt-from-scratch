@@ -63,6 +63,8 @@ def main():
                     help="continue from an existing checkpoint at --out (optimizer state included)")
     ap.add_argument("--time-budget", type=float, default=0.0,
                     help="stop after this many seconds and checkpoint (0 = run to --steps)")
+    ap.add_argument("--save-every", type=int, default=0,
+                    help="write a checkpoint every N steps (0 = only at the end)")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
@@ -90,6 +92,22 @@ def main():
         [{"params": decay, "weight_decay": args.weight_decay},
          {"params": no_decay, "weight_decay": 0.0}],
         lr=args.lr, betas=(0.9, 0.95), eps=1e-8)
+
+    optim_path = args.out.replace(".pt", "_optim.pt")
+
+    def save(step_done, train_loss, val_loss):
+        os.makedirs(os.path.dirname(args.out), exist_ok=True)
+        torch.save({"optimizer_state": optimizer.state_dict()}, optim_path)
+        torch.save({
+            "model_state": model.state_dict(),
+            "config": model.config,
+            "step": step_done,
+            "train_loss": train_loss,
+            "val_loss": val_loss,
+            "train_args": vars(args),
+            "tokenizer": args.tokenizer,
+            "num_params": n_params,
+        }, args.out)
 
     def lr_at(step):
         if step < args.warmup:
@@ -141,6 +159,8 @@ def main():
                    "tokens_per_sec": tps, "elapsed_s": elapsed}
             log_f.write(json.dumps(rec) + "\n")
             log_f.flush()
+        if args.save_every and (step + 1) % args.save_every == 0:
+            save(step + 1, float(running or l), float("nan"))
         if args.eval_every and (step + 1) % args.eval_every == 0:
             ev = estimate_loss(model, splits, args.block_size, args.batch_size, args.eval_batches, gen)
             print(f"  eval @ step {step + 1}: train {ev['train']:.4f} | val {ev['val']:.4f}", flush=True)
@@ -155,7 +175,6 @@ def main():
           f"perplexity {math.exp(final['val']):.1f} | {total_time / 60:.1f} min | step {done_step}")
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
-    optim_path = args.out.replace(".pt", "_optim.pt")
     torch.save({"optimizer_state": optimizer.state_dict()}, optim_path)
     torch.save({
         "model_state": model.state_dict(),

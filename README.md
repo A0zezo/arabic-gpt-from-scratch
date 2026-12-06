@@ -42,7 +42,7 @@ are all in this repository and were all written for this project.
 | Val perplexity | 66.7 |
 | Training time (1 CPU core) | 18 min |
 
-Loss curve (logged every 25 steps, full log in `train_log.jsonl`):
+Loss curve (every 100th step of the log; the full log is `train_log.jsonl`):
 
 ```
 step     0  loss 6.3874  lr 1.00e-05

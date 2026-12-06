@@ -124,8 +124,33 @@ python sample.py --prompt "قال الملك" --temperature 0.5 --max-new-tokens
 python -m unittest discover -s tests -v
 ```
 
-The trained checkpoint is not committed (11 MB of weights); the training command above
-reproduces it, and `samples.md` holds verbatim output from that exact run.
+The trained checkpoint is not committed to git. It is attached to the
+[v1.0-weights release](#download-the-trained-weights) below; the training command above reproduces
+it, and `samples.md` holds verbatim output from the original run.
+
+### Download the trained weights
+
+The 2000-step checkpoint is attached to the
+[v1.0-weights release](https://github.com/A0zezo/arabic-gpt-from-scratch/releases/tag/v1.0-weights)
+as a weights-only file: `model_state` and `config`, no optimizer state, 5.4 MB. Download it, check
+it, and generate text without training:
+
+```bash
+curl -LO https://github.com/A0zezo/arabic-gpt-from-scratch/releases/download/v1.0-weights/arabic-gpt-weights-v1.0.pt
+curl -LO https://github.com/A0zezo/arabic-gpt-from-scratch/releases/download/v1.0-weights/arabic-gpt-weights-v1.0.pt.sha256
+sha256sum -c arabic-gpt-weights-v1.0.pt.sha256
+pip install -r requirements.txt
+python sample.py --checkpoint arabic-gpt-weights-v1.0.pt --prompt "قال الملك" --temperature 0.8 --top-k 40 --max-new-tokens 200
+```
+
+SHA-256: `045a1d12e438fb4a6cfaf4b01c36ec4fbaf6d547c37320761dcf792c4e083615`
+
+The file loads with the tokenizer committed at `checkpoints/tokenizer.json`, and `sample.py` picks
+up both. This run finished at train loss 3.7459 and val loss 4.0771 (perplexity 59.0) in 10.6
+minutes on one CPU core. A training run of your own will land close to, not exactly on, those
+numbers: batch order and library versions differ, which is also why this checkpoint and
+`samples.md` do not match token for token. Everything under [What it does badly](#what-it-does-badly)
+applies to this file exactly as it does to a fresh run.
 
 ### What it does badly
 
@@ -256,8 +281,32 @@ python sample.py --prompt "قال الملك" --temperature 0.8 --top-k 40 --max
 python -m unittest discover -s tests -v
 ```
 
-الـ checkpoint نفسه (حوالي 11 ميجا أوزان) مش مرفوع في الريبو؛ أمر التدريب اللي فوق بيعيد
-إنتاجه في حدود 18 دقيقة، و`samples.md` فيه إخراج حقيقي منقولة بالحرف من نفس التشغيل.
+الـ checkpoint نفسه مش مرفوع في الريبو، لكنه مرفق في ريلز `v1.0-weights` (القسم اللي تحت)؛
+وأمر التدريب اللي فوق بيعيد إنتاجه في حدود 18 دقيقة، و`samples.md` فيه إخراج حقيقي منقولة بالحرف
+من التشغيل الأصلي.
+
+### تحميل الأوزان المتدرّبة
+
+الـ checkpoint بتاع الـ 2000 خطوة مرفق في
+[ريلز v1.0-weights](https://github.com/A0zezo/arabic-gpt-from-scratch/releases/tag/v1.0-weights)
+كملف أوزان بس: `model_state` و`config`، من غير optimizer state، وحجمه 5.4 ميجا. نزّله واتأكد منه
+وولّد نص من غير تدريب:
+
+```bash
+curl -LO https://github.com/A0zezo/arabic-gpt-from-scratch/releases/download/v1.0-weights/arabic-gpt-weights-v1.0.pt
+curl -LO https://github.com/A0zezo/arabic-gpt-from-scratch/releases/download/v1.0-weights/arabic-gpt-weights-v1.0.pt.sha256
+sha256sum -c arabic-gpt-weights-v1.0.pt.sha256
+pip install -r requirements.txt
+python sample.py --checkpoint arabic-gpt-weights-v1.0.pt --prompt "قال الملك" --temperature 0.8 --top-k 40 --max-new-tokens 200
+```
+
+SHA-256: `045a1d12e438fb4a6cfaf4b01c36ec4fbaf6d547c37320761dcf792c4e083615`
+
+الملف بيشتغل بالتوكنيزر الموجود في `checkpoints/tokenizer.json`، و`sample.py` بياخد الاتنين لوحده.
+التشغيل ده خلص بـ train loss 3.7459 وval loss 4.0771 (perplexity 59.0) في 10.6 دقيقة على كور
+واحد. لو دربت من جديد، الأرقام هتكون قريبة بس مش نفسها بالظبط، لأن ترتيب الـ batches وإصدارات
+المكتبات بتختلف؛ وده كمان سبب إن الملف ده و`samples.md` مش متطابقين توكن بتوكن. كل اللي مكتوب
+تحت في "بيضعف في إيه" بينطبق على الملف ده زي أي تدريب جديد.
 
 ### بيضعف في إيه
 

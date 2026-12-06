@@ -136,11 +136,13 @@ as a weights-only file: `model_state` and `config`, no optimizer state, 5.4 MB. 
 it, and generate text without training:
 
 ```bash
-curl -LO https://github.com/A0zezo/arabic-gpt-from-scratch/releases/download/v1.0-weights/arabic-gpt-weights-v1.0.pt
-curl -LO https://github.com/A0zezo/arabic-gpt-from-scratch/releases/download/v1.0-weights/arabic-gpt-weights-v1.0.pt.sha256
+BASE=https://github.com/A0zezo/arabic-gpt-from-scratch/releases/download/v1.0-weights
+curl -LO $BASE/arabic-gpt-weights-v1.0.pt
+curl -LO $BASE/arabic-gpt-weights-v1.0.pt.sha256
 sha256sum -c arabic-gpt-weights-v1.0.pt.sha256
 pip install -r requirements.txt
-python sample.py --checkpoint arabic-gpt-weights-v1.0.pt --prompt "قال الملك" --temperature 0.8 --top-k 40 --max-new-tokens 200
+python sample.py --checkpoint arabic-gpt-weights-v1.0.pt \
+    --prompt "قال الملك" --temperature 0.8 --top-k 40 --max-new-tokens 200
 ```
 
 SHA-256: `045a1d12e438fb4a6cfaf4b01c36ec4fbaf6d547c37320761dcf792c4e083615`
@@ -293,11 +295,13 @@ python -m unittest discover -s tests -v
 وولّد نص من غير تدريب:
 
 ```bash
-curl -LO https://github.com/A0zezo/arabic-gpt-from-scratch/releases/download/v1.0-weights/arabic-gpt-weights-v1.0.pt
-curl -LO https://github.com/A0zezo/arabic-gpt-from-scratch/releases/download/v1.0-weights/arabic-gpt-weights-v1.0.pt.sha256
+BASE=https://github.com/A0zezo/arabic-gpt-from-scratch/releases/download/v1.0-weights
+curl -LO $BASE/arabic-gpt-weights-v1.0.pt
+curl -LO $BASE/arabic-gpt-weights-v1.0.pt.sha256
 sha256sum -c arabic-gpt-weights-v1.0.pt.sha256
 pip install -r requirements.txt
-python sample.py --checkpoint arabic-gpt-weights-v1.0.pt --prompt "قال الملك" --temperature 0.8 --top-k 40 --max-new-tokens 200
+python sample.py --checkpoint arabic-gpt-weights-v1.0.pt \
+    --prompt "قال الملك" --temperature 0.8 --top-k 40 --max-new-tokens 200
 ```
 
 SHA-256: `045a1d12e438fb4a6cfaf4b01c36ec4fbaf6d547c37320761dcf792c4e083615`
